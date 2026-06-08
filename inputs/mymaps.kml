@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Document>
+    <name>2026 Akron AA Convention Map </name>
+    <description><![CDATA[17-я Ежегодная русскоязычная конвенция АА в Акроне<br>12-14 июня 2026]]></description>
+    <Style id="icon-1602-C2185B-labelson">
+      <IconStyle>
+        <color>ff5b18c2</color>
+        <scale>1</scale>
+        <Icon>
+          <href>https://www.gstatic.com/mapspro/images/stock/503-wht-blank_maps.png</href>
+        </Icon>
+      </IconStyle>
+    </Style>
+    <Style id="icon-1614-880E4F-labelson-nodesc">
+      <IconStyle>
+        <color>ff4f0e88</color>
+        <scale>1</scale>
+        <Icon>
+          <href>https://www.gstatic.com/mapspro/images/stock/503-wht-blank_maps.png</href>
+        </Icon>
+      </IconStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="icon-1726-880E4F-labelson">
+      <IconStyle>
+        <color>ff4f0e88</color>
+        <scale>1</scale>
+        <Icon>
+          <href>https://www.gstatic.com/mapspro/images/stock/503-wht-blank_maps.png</href>
+        </Icon>
+      </IconStyle>
+    </Style>
+    <Style id="icon-1899-0288D1-labelson-nodesc">
+      <IconStyle>
+        <color>ffd18802</color>
+        <scale>1</scale>
+        <Icon>
+          <href>https://www.gstatic.com/mapspro/images/stock/503-wht-blank_maps.png</href>
+        </Icon>
+        <hotSpot x="32" xunits="pixels" y="64" yunits="insetPixels"/>
+      </IconStyle>
+      <BalloonStyle>
+        <text><![CDATA[<h3>$[name]</h3>]]></text>
+      </BalloonStyle>
+    </Style>
+    <Style id="icon-1899-097138-labelson">
+      <IconStyle>
+        <color>ff387109</color>
+        <scale>1</scale>
+        <Icon>
+          <href>https://www.gstatic.com/mapspro/images/stock/503-wht-blank_maps.png</href>
+        </Icon>
+        <hotSpot x="32" xunits="pixels" y="64" yunits="insetPixels"/>
+      </IconStyle>
+    </Style>
+    <Folder>
+      <name>Главное</name>
+      <Placemark>
+        <name>Конференц зал и гостиница</name>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3AE5a_Gxhd8NYfYk9khb_Zk-aEQ8Vi1HKlVda2TSlCsO3sFDUSGd28erwEeIXil4yK4lRBXHP22NXfqg27DsDlOLfwbYTPEnu1aN4EumFJ7UZq2TwYjF76xeQJlpyD9noS5WpmyEquBViU0Oes5Kb2DFON-2dl5vxtg7oGRgnZVXmnb0vQ65jH0r_aWnz_6rjIHKJ9FwCz_DANI21sToZvflkDgCCcq6Qb_5xr6Xgb3k7oK8E_beGhimKahOJLGE?fife=s16383" height="200" width="auto" /><br><br>Русскоязычные мероприятия проходят в отеле Шератон Свитс (Sheraton Suites)]]></description>
+        <styleUrl>#icon-1602-C2185B-labelson</styleUrl>
+        <ExtendedData>
+          <Data name="gx_media_links">
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3AE5a_Gxhd8NYfYk9khb_Zk-aEQ8Vi1HKlVda2TSlCsO3sFDUSGd28erwEeIXil4yK4lRBXHP22NXfqg27DsDlOLfwbYTPEnu1aN4EumFJ7UZq2TwYjF76xeQJlpyD9noS5WpmyEquBViU0Oes5Kb2DFON-2dl5vxtg7oGRgnZVXmnb0vQ65jH0r_aWnz_6rjIHKJ9FwCz_DANI21sToZvflkDgCCcq6Qb_5xr6Xgb3k7oK8E_beGhimKahOJLGE?fife=s16383</value>
+          </Data>
+        </ExtendedData>
+        <Point>
+          <coordinates>
+            -81.4825755,41.1326942,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Университет Акрона/Американская регистрация</name>
+        <description>Англоязычные мероприятия проходят на кампусе Университета Акрона</description>
+        <styleUrl>#icon-1726-880E4F-labelson</styleUrl>
+        <Point>
+          <coordinates>
+            -81.5118894,41.0739413,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Собрание на стадионе</name>
+        <styleUrl>#icon-1614-880E4F-labelson-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -81.5083528,41.0725885,0
+          </coordinates>
+        </Point>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>Еда</name>
+      <Placemark>
+        <name>Divine Restaurant</name>
+        <styleUrl>#icon-1899-0288D1-labelson-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -81.4731464,41.1478839,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Tangier</name>
+        <styleUrl>#icon-1899-0288D1-labelson-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -81.6354452,41.1231516,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Alexander Pierce Restaurant</name>
+        <styleUrl>#icon-1899-0288D1-labelson-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -81.4927416,41.0745748,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name><![CDATA[Oak & Olive]]></name>
+        <styleUrl>#icon-1899-0288D1-labelson-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -81.483952,41.1312427,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name><![CDATA[Butcher & Sprout]]></name>
+        <styleUrl>#icon-1899-0288D1-labelson-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -81.4839859,41.130783,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Hibachi Japan</name>
+        <styleUrl>#icon-1899-0288D1-labelson-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -81.4839233,41.1297363,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name><![CDATA[Flury's Cafe]]></name>
+        <styleUrl>#icon-1899-0288D1-labelson-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -81.4830509,41.136496,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name><![CDATA[Beau's on the River]]></name>
+        <styleUrl>#icon-1899-0288D1-labelson-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -81.4824609,41.1325646,0
+          </coordinates>
+        </Point>
+      </Placemark>
+    </Folder>
+    <Folder>
+      <name>История АА</name>
+      <Placemark>
+        <name>Дом Доктора Боба </name>
+        <description>https://www.drbobshome.org/  Доктор Боб и Энн жили здесь до своей кончины. Энн в 1949 году и Боб в 1950 году.</description>
+        <styleUrl>#icon-1899-097138-labelson</styleUrl>
+        <Point>
+          <coordinates>
+            -81.5492978,41.0958073,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Могила Доктора Боба</name>
+        <description><![CDATA[https://mountpeaceakron.com/ Кладбище Маунт-Пис. Могила Доктор Боба и Энн Грейвсайт находится на Section<br>21, Lot 65, Grave 7.<br>В воскресенье состоится мотопробег, посвященный памяти доктора Боба и его жены. Начало в 7.30 am]]></description>
+        <styleUrl>#icon-1899-097138-labelson</styleUrl>
+        <Point>
+          <coordinates>
+            -81.5331741,41.0969866,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Дом Генриетты Сейберлинг</name>
+        <description>Seiberling Gatehouse Дом Генриетты Сейберлинг, где доктор Боб и Билл впервые встретились.</description>
+        <styleUrl>#icon-1899-097138-labelson</styleUrl>
+        <Point>
+          <coordinates>
+            -81.5488581,41.1164046,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Mayflower Hotel</name>
+        <description>В отеле Mayflower Билл У. сделал исторический телефонный звонок преподобному Танксу, а затем Генриетте Сейберлинг, которая организовала его встречу с доктором Бобом.</description>
+        <styleUrl>#icon-1899-097138-labelson</styleUrl>
+        <Point>
+          <coordinates>
+            -81.5203219,41.0784669,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Akron Intergroup_|A.A. Archives</name>
+        <description><![CDATA[Расположен в месте рождения Анонимных Алкоголиков, офис Акронской интергруппы<br>начал свою работу в 1954 году.]]></description>
+        <styleUrl>#icon-1899-097138-labelson</styleUrl>
+        <Point>
+          <coordinates>
+            -81.5104119,41.1065235,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>St. Thomas Hospital Heritage Center</name>
+        <description><![CDATA[St. Thomas Hospital Heritage Center | Juve Family Behavioral Health Pavilion<br>45 Arch St., Akron OH 44304.<br>Friday: 7:00 am - 7:00 pm Saturday -Sunday:<br>12:00 pm - 7:00 pm<br>Место истории о том, как сестра Игнатия и доктор Боб создали первый отдел по лечению алкоголизма в больнице Святого Томаса.]]></description>
+        <styleUrl>#icon-1899-097138-labelson</styleUrl>
+        <Point>
+          <coordinates>
+            -81.4997886,41.0790251,0
+          </coordinates>
+        </Point>
+      </Placemark>
+    </Folder>
+  </Document>
+</kml>

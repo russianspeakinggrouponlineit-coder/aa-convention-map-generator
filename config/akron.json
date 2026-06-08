@@ -1,0 +1,78 @@
+{
+  "event_title": "Акрон АА Конвенция 2026",
+  "google_mymaps_mid": "1rKix8NYQc71Kc_MH431H2UwWb5DBlEI",
+  "base_map": "inputs/base-map.jpeg",
+  "kml": "inputs/mymaps.kml",
+  "output_dir": "dist",
+  "output_basename": "akron-map",
+  "wordpress": {
+    "pdf_url": "https://tranquilhead.s2-tastewp.com/wp-content/uploads/2026/06/akron-map1-final-2026-v4.pdf",
+    "image_url": "https://tranquilhead.s2-tastewp.com/wp-content/uploads/2026/06/akron-map1-annotated-1.jpeg",
+    "google_mymaps_viewer_url": "https://www.google.com/maps/d/u/1/viewer?mid=1rKix8NYQc71Kc_MH431H2UwWb5DBlEI"
+  },
+  "bounds": {
+    "west": -81.675,
+    "east": -81.345,
+    "north": 41.175,
+    "south": 41.025
+  },
+  "colors": {
+    "Главное": "#2563eb",
+    "Еда": "#ea580c",
+    "История АА": "#15803d"
+  },
+  "labels": {
+    "hotel": "ОТЕЛЬ - КОНФЕРЕНЦИЯ",
+    "university": "УНИВЕРСИТЕТ - АМЕРИКАНСКАЯ РЕГИСТРАЦИЯ",
+    "stadium": "СТАДИОН - АМЕРИКАНСКОЕ СОБРАНИЕ",
+    "dr_bob_home": "ДОМ Д-РА БОБА",
+    "dr_bob_grave": "МОГИЛА Д-РА БОБА"
+  },
+  "label_offsets": {
+    "hotel": [-24, -48, "right"],
+    "university": [-12, 16, "right"],
+    "stadium": [18, 2, "left"],
+    "dr_bob_home": [-20, -36, "right"],
+    "dr_bob_grave": [22, -34, "left"]
+  },
+  "addresses": {
+    "Beau's on the River": "Beau's on the River, 1989 Front Street, Cuyahoga Falls, OH 44221",
+    "Divine Restaurant": "Divine Restaurant, 2752 Hudson Dr, Cuyahoga Falls, OH 44221",
+    "Tangier": "Tangier, 532 W Market St, Akron, OH 44303",
+    "Tangier Catering": "Tangier, 532 W Market St, Akron, OH 44303",
+    "Alexander Pierce Restaurant": "Alexander Pierce Restaurant, 797 E Market St, Akron, OH 44305",
+    "Oak & Olive": "Oak & Olive, 1846 Front St, Cuyahoga Falls, OH 44221",
+    "Butcher & Sprout": "Butcher & Sprout, 1846 Front St, Cuyahoga Falls, OH 44221",
+    "Hibachi Japan": "Hibachi Japan, 1803 Front St, Cuyahoga Falls, OH 44221",
+    "Flury's Cafe": "Flury's Cafe, 2202 Front Street, Cuyahoga Falls, OH 44221",
+    "Mayflower Hotel": "Mayflower Manor Apartments, 263 S Main St, Akron, OH 44308",
+    "Akron Intergroup_|A.A. Archives": "Akron Intergroup Office and Archives, 775 N Main St, Akron, OH 44310",
+    "St. Thomas Hospital Heritage Center": "St. Thomas Hospital Heritage Center, Juve Family Behavioral Health Pavilion, 45 Arch St, Akron, OH 44304"
+  },
+  "address_rules": [
+    {
+      "contains": ["конференц", "гостиниц"],
+      "address": "Sheraton Suites Akron Cuyahoga Falls, 1989 Front Street, Cuyahoga Falls, OH 44221"
+    },
+    {
+      "contains": ["университет"],
+      "address": "University of Akron, 302 Buchtel Common, Akron, OH 44325"
+    },
+    {
+      "contains": ["стадион"],
+      "address": "InfoCision Stadium-Summa Field, 375 E Exchange St, Akron, OH 44304"
+    },
+    {
+      "contains": ["дом доктора боба"],
+      "address": "Dr. Bob's Home, 855 Ardmore Ave, Akron, OH 44302"
+    },
+    {
+      "contains": ["могила", "боб"],
+      "address": "Dr. Bob's Grave, 183 Aqueduct St, Akron, OH 44303"
+    },
+    {
+      "contains": ["сейберлинг"],
+      "address": "The Gate Lodge at Stan Hywet, 714 N Portage Path, Akron, OH 44303"
+    }
+  ]
+}
