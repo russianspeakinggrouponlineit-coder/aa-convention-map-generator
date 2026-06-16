@@ -23,14 +23,16 @@
   },
   "labels": {
     "hotel": "ОТЕЛЬ - КОНФЕРЕНЦИЯ",
-    "university": "УНИВЕРСИТЕТ - АМЕРИКАНСКАЯ РЕГИСТРАЦИЯ",
+    "university": "УНИВЕРСИТЕТ АКРОНА",
+    "registration": "АМЕРИКАНСКАЯ РЕГИСТРАЦИЯ",
     "stadium": "СТАДИОН - АМЕРИКАНСКОЕ СОБРАНИЕ",
     "dr_bob_home": "ДОМ Д-РА БОБА",
     "dr_bob_grave": "МОГИЛА Д-РА БОБА"
   },
   "label_offsets": {
-    "hotel": [-24, -48, "right"],
+    "hotel": [-24, -78, "right"],
     "university": [-12, 16, "right"],
+    "registration": [18, -56, "left"],
     "stadium": [18, 2, "left"],
     "dr_bob_home": [-20, -36, "right"],
     "dr_bob_grave": [22, -34, "left"]
@@ -45,9 +47,13 @@
     "Butcher & Sprout": "Butcher & Sprout, 1846 Front St, Cuyahoga Falls, OH 44221",
     "Hibachi Japan": "Hibachi Japan, 1803 Front St, Cuyahoga Falls, OH 44221",
     "Flury's Cafe": "Flury's Cafe, 2202 Front Street, Cuyahoga Falls, OH 44221",
+    "Applebee's (open till 1AM)": "Applebee's, 508 Howe Avenue, Cuyahoga Falls, OH 44221",
+    "Китайский буфет": "Chinese Buffet, Buchholzer Boulevard, Akron, OH 44221",
+    "Yada Yada Coffee": "Yada Yada Coffee, Front Street, Cuyahoga Falls, OH 44221",
     "Mayflower Hotel": "Mayflower Manor Apartments, 263 S Main St, Akron, OH 44308",
-    "Akron Intergroup_|A.A. Archives": "Akron Intergroup Office and Archives, 775 N Main St, Akron, OH 44310",
-    "St. Thomas Hospital Heritage Center": "St. Thomas Hospital Heritage Center, Juve Family Behavioral Health Pavilion, 45 Arch St, Akron, OH 44304"
+    "Akron Intergroup - Магазин АА": "Akron Intergroup Office and Store, 2212 Romig Rd, Akron, OH 44320",
+    "St. Thomas Hospital Heritage Center": "St. Thomas Hospital Heritage Center, Juve Family Behavioral Health Pavilion, 45 Arch St, Akron, OH 44304",
+    "Американская регистрация": "Jean Hower Taber Student Union, University of Akron, Akron, OH"
   },
   "address_rules": [
     {

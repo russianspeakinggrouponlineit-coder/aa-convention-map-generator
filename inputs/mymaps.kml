@@ -33,6 +33,15 @@
         </Icon>
       </IconStyle>
     </Style>
+    <Style id="icon-1769-880E4F-labelson">
+      <IconStyle>
+        <color>ff4f0e88</color>
+        <scale>1</scale>
+        <Icon>
+          <href>https://www.gstatic.com/mapspro/images/stock/503-wht-blank_maps.png</href>
+        </Icon>
+      </IconStyle>
+    </Style>
     <Style id="icon-1899-0288D1-labelson-nodesc">
       <IconStyle>
         <color>ffd18802</color>
@@ -60,11 +69,11 @@
       <name>Главное</name>
       <Placemark>
         <name>Конференц зал и гостиница</name>
-        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3AE5a_Gxhd8NYfYk9khb_Zk-aEQ8Vi1HKlVda2TSlCsO3sFDUSGd28erwEeIXil4yK4lRBXHP22NXfqg27DsDlOLfwbYTPEnu1aN4EumFJ7UZq2TwYjF76xeQJlpyD9noS5WpmyEquBViU0Oes5Kb2DFON-2dl5vxtg7oGRgnZVXmnb0vQ65jH0r_aWnz_6rjIHKJ9FwCz_DANI21sToZvflkDgCCcq6Qb_5xr6Xgb3k7oK8E_beGhimKahOJLGE?fife=s16383" height="200" width="auto" /><br><br>Русскоязычные мероприятия проходят в отеле Шератон Свитс (Sheraton Suites)]]></description>
+        <description><![CDATA[<img src="https://mymaps.usercontent.google.com/hostedimage/m/*/3AE5a_GyT5AfVyBdRhRkDkzx6fEbRjtb-ynT9kc-3Kvj1SmcTkSYXvU3TA8xxTy79fC7Z7t3XCgS-wIIVcIZpnMGp52PJL4Ry9Mo20j_FwLHtFLjLNxNDYbIvJGb-eNpx3RHrD3HaBTwe5IXqwKVtpIfGNiB6PwHNBXaMk5UzdVM-cSBIEuOtvkp3GNEyDxztQch4eoG_dSM9u1WUCV2X6ZkzUgdkAfZykobyokqFDJfW1rATplBdRG1jWgLsDWQ?fife=s16383" height="200" width="auto" /><br><br>Русскоязычные мероприятия проходят в отеле Шератон Свитс (Sheraton Suites)]]></description>
         <styleUrl>#icon-1602-C2185B-labelson</styleUrl>
         <ExtendedData>
           <Data name="gx_media_links">
-            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3AE5a_Gxhd8NYfYk9khb_Zk-aEQ8Vi1HKlVda2TSlCsO3sFDUSGd28erwEeIXil4yK4lRBXHP22NXfqg27DsDlOLfwbYTPEnu1aN4EumFJ7UZq2TwYjF76xeQJlpyD9noS5WpmyEquBViU0Oes5Kb2DFON-2dl5vxtg7oGRgnZVXmnb0vQ65jH0r_aWnz_6rjIHKJ9FwCz_DANI21sToZvflkDgCCcq6Qb_5xr6Xgb3k7oK8E_beGhimKahOJLGE?fife=s16383</value>
+            <value>https://mymaps.usercontent.google.com/hostedimage/m/*/3AE5a_GyT5AfVyBdRhRkDkzx6fEbRjtb-ynT9kc-3Kvj1SmcTkSYXvU3TA8xxTy79fC7Z7t3XCgS-wIIVcIZpnMGp52PJL4Ry9Mo20j_FwLHtFLjLNxNDYbIvJGb-eNpx3RHrD3HaBTwe5IXqwKVtpIfGNiB6PwHNBXaMk5UzdVM-cSBIEuOtvkp3GNEyDxztQch4eoG_dSM9u1WUCV2X6ZkzUgdkAfZykobyokqFDJfW1rATplBdRG1jWgLsDWQ?fife=s16383</value>
           </Data>
         </ExtendedData>
         <Point>
@@ -74,7 +83,7 @@
         </Point>
       </Placemark>
       <Placemark>
-        <name>Университет Акрона/Американская регистрация</name>
+        <name>Университет Акрона</name>
         <description>Англоязычные мероприятия проходят на кампусе Университета Акрона</description>
         <styleUrl>#icon-1726-880E4F-labelson</styleUrl>
         <Point>
@@ -92,6 +101,16 @@
           </coordinates>
         </Point>
       </Placemark>
+      <Placemark>
+        <name>Американская регистрация</name>
+        <description>You can register from 8:00 am until 10:00 pm on Friday, June 12 and from 8:00 am until 6:00 pm on Saturday, June 13 at the Student Union(Jean Hower Taber Student Union)</description>
+        <styleUrl>#icon-1769-880E4F-labelson</styleUrl>
+        <Point>
+          <coordinates>
+            -81.5124345,41.0756231,0
+          </coordinates>
+        </Point>
+      </Placemark>
     </Folder>
     <Folder>
       <name>Еда</name>
@@ -105,29 +124,40 @@
         </Point>
       </Placemark>
       <Placemark>
-        <name>Tangier</name>
-        <styleUrl>#icon-1899-0288D1-labelson-nodesc</styleUrl>
-        <Point>
-          <coordinates>
-            -81.6354452,41.1231516,0
-          </coordinates>
-        </Point>
-      </Placemark>
-      <Placemark>
-        <name>Alexander Pierce Restaurant</name>
-        <styleUrl>#icon-1899-0288D1-labelson-nodesc</styleUrl>
-        <Point>
-          <coordinates>
-            -81.4927416,41.0745748,0
-          </coordinates>
-        </Point>
-      </Placemark>
-      <Placemark>
         <name><![CDATA[Oak & Olive]]></name>
         <styleUrl>#icon-1899-0288D1-labelson-nodesc</styleUrl>
         <Point>
           <coordinates>
             -81.483952,41.1312427,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name><![CDATA[Beau's on the River]]></name>
+        <styleUrl>#icon-1899-0288D1-labelson-nodesc</styleUrl>
+        <Point>
+          <coordinates>
+            -81.482485,41.1327515,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name><![CDATA[Applebee's (open till 1AM)]]></name>
+        <description>работает до 1 AM </description>
+        <styleUrl>#icon-1899-0288D1-labelson</styleUrl>
+        <Point>
+          <coordinates>
+            -81.4767791,41.1186292,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Китайский буфет</name>
+        <description>Китайский буфет в котором обычно собираются после закрытия конференции.</description>
+        <styleUrl>#icon-1899-0288D1-labelson</styleUrl>
+        <Point>
+          <coordinates>
+            -81.4729647,41.1152338,0
           </coordinates>
         </Point>
       </Placemark>
@@ -159,11 +189,21 @@
         </Point>
       </Placemark>
       <Placemark>
-        <name><![CDATA[Beau's on the River]]></name>
+        <name>Alexander Pierce Restaurant</name>
         <styleUrl>#icon-1899-0288D1-labelson-nodesc</styleUrl>
         <Point>
           <coordinates>
-            -81.4824609,41.1325646,0
+            -81.4927416,41.0745748,0
+          </coordinates>
+        </Point>
+      </Placemark>
+      <Placemark>
+        <name>Yada Yada Coffee</name>
+        <description>Вкусный кофе. </description>
+        <styleUrl>#icon-1899-0288D1-labelson</styleUrl>
+        <Point>
+          <coordinates>
+            -81.4838063,41.1320363,0
           </coordinates>
         </Point>
       </Placemark>
@@ -211,12 +251,12 @@
         </Point>
       </Placemark>
       <Placemark>
-        <name>Akron Intergroup_|A.A. Archives</name>
+        <name>Akron Intergroup - Магазин АА</name>
         <description><![CDATA[Расположен в месте рождения Анонимных Алкоголиков, офис Акронской интергруппы<br>начал свою работу в 1954 году.]]></description>
         <styleUrl>#icon-1899-097138-labelson</styleUrl>
         <Point>
           <coordinates>
-            -81.5104119,41.1065235,0
+            -81.5807506,41.0521073,0
           </coordinates>
         </Point>
       </Placemark>

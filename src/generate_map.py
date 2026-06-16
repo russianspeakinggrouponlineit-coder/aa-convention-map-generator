@@ -115,6 +115,8 @@ def classify(place: Place) -> str | None:
     lower = place.name.lower()
     if "конференц" in lower or "гостиниц" in lower:
         return "hotel"
+    if "регистрац" in lower:
+        return "registration"
     if "университет" in lower:
         return "university"
     if "стадион" in lower:
@@ -165,6 +167,43 @@ def text_size(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont
     return box[2] - box[0], box[3] - box[1]
 
 
+def display_name(name: str) -> str:
+    return name.replace("_|", " / ")
+
+
+def compact_address(address: str) -> str:
+    parts = [part.strip() for part in address.split(",")]
+    for index, part in enumerate(parts):
+        if any(char.isdigit() for char in part):
+            return ", ".join(parts[index:])
+    return address
+
+
+def wrap_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, max_width: int) -> list[str]:
+    words = text.split()
+    lines: list[str] = []
+    current = ""
+    for word in words:
+        candidate = f"{current} {word}".strip()
+        if not current or text_size(draw, candidate, font)[0] <= max_width:
+            current = candidate
+            continue
+        lines.append(current)
+        current = word
+    if current:
+        lines.append(current)
+    return lines or [text]
+
+
+def fit_text(draw: ImageDraw.ImageDraw, text: str, font: ImageFont.FreeTypeFont, max_width: int) -> str:
+    if text_size(draw, text, font)[0] <= max_width:
+        return text
+    suffix = "..."
+    while text and text_size(draw, text.rstrip() + suffix, font)[0] > max_width:
+        text = text[:-1]
+    return text.rstrip() + suffix if text else suffix
+
+
 def draw_label(
     draw: ImageDraw.ImageDraw,
     x: float,
@@ -173,14 +212,22 @@ def draw_label(
     fill: str,
     font: ImageFont.FreeTypeFont,
     anchor: str,
+    subtext: str | None = None,
+    subfont: ImageFont.FreeTypeFont | None = None,
 ) -> tuple[float, float, float, float]:
     tw, th = text_size(draw, text, font)
+    subfont = subfont or font
+    stw, sth = text_size(draw, subtext, subfont) if subtext else (0, 0)
     pad_x, pad_y = 7, 5
-    rx = x - tw - pad_x * 2 if anchor == "right" else x
+    box_w = max(tw, stw) + pad_x * 2
+    box_h = th + (sth + 3 if subtext else 0) + pad_y * 2
+    rx = x - box_w if anchor == "right" else x
     ry = y
-    draw.rounded_rectangle((rx, ry, rx + tw + pad_x * 2, ry + th + pad_y * 2), radius=8, fill="white", outline=fill, width=2)
+    draw.rounded_rectangle((rx, ry, rx + box_w, ry + box_h), radius=8, fill="white", outline=fill, width=2)
     draw.text((rx + pad_x, ry + pad_y - 1), text, fill=fill, font=font)
-    return (rx, ry, rx + tw + pad_x * 2, ry + th + pad_y * 2)
+    if subtext:
+        draw.text((rx + pad_x, ry + pad_y + th + 2), subtext, fill="#475569", font=subfont)
+    return (rx, ry, rx + box_w, ry + box_h)
 
 
 def image_rect_to_pdf(rect: tuple[float, float, float, float], img_x: float, img_y: float, img_h: int, scale: float):
@@ -197,18 +244,18 @@ def register_fonts() -> tuple[str, str]:
 
 
 def draw_hotel_icon(draw: ImageDraw.ImageDraw, mx: float, my: float):
-    icon_w, icon_h = 28, 20
-    left = mx - icon_w / 2
-    top = my - icon_h / 2 + 1
-    draw.rounded_rectangle((left, top, left + icon_w, top + icon_h), radius=3, outline="white", width=3)
-    draw.rectangle((left + 4, top + 5, left + 13, top + icon_h - 3), outline="white", width=2)
-    draw.rectangle((left + 7, top + 11, left + 10, top + icon_h - 3), fill="white")
-    draw.rectangle((left + 6, top + 7, left + 8, top + 9), fill="white")
-    draw.rectangle((left + 10, top + 7, left + 12, top + 9), fill="white")
-    draw.line((left + 16, top + 8, left + icon_w - 4, top + 8), fill="white", width=3)
-    draw.line((left + 18, top + 12, left + icon_w - 6, top + 12), fill="white", width=3)
-    draw.ellipse((left + 16, top + 14, left + 20, top + 18), fill="white")
-    draw.ellipse((left + icon_w - 8, top + 14, left + icon_w - 4, top + 18), fill="white")
+    draw.ellipse((mx - 16, my - 16, mx + 16, my + 16), outline="white", width=3)
+    draw.polygon(
+        ((mx, my - 12), (mx - 12, my + 10), (mx + 12, my + 10)),
+        outline="white",
+    )
+    draw.line((mx, my - 12, mx - 12, my + 10), fill="white", width=3)
+    draw.line((mx - 12, my + 10, mx + 12, my + 10), fill="white", width=3)
+    draw.line((mx + 12, my + 10, mx, my - 12), fill="white", width=3)
+    aa_font = ImageFont.truetype("C:/Windows/Fonts/arialbd.ttf", 10)
+    label = "AA"
+    tw, th = text_size(draw, label, aa_font)
+    draw.text((mx - tw / 2, my - th / 2 + 2), label, fill="white", font=aa_font)
 
 
 def render_image(project_root: Path, data: dict, config: dict, out_jpeg: Path) -> tuple[tuple[int, int], dict, dict, dict]:
@@ -221,6 +268,7 @@ def render_image(project_root: Path, data: dict, config: dict, out_jpeg: Path) -
     font_num = ImageFont.truetype(font_bold, 16)
     font_title = ImageFont.truetype(font_bold, 24)
     font_label = ImageFont.truetype(font_bold, 17)
+    font_label_address = ImageFont.truetype(font_regular, 12)
     font_small = ImageFont.truetype(font_regular, 15)
 
     places: list[Place] = data["places"]
@@ -265,7 +313,8 @@ def render_image(project_root: Path, data: dict, config: dict, out_jpeg: Path) -
         mx, my = shifted[place.id]
         ox, oy, anchor = config["label_offsets"][kind]
         color = config["colors"].get(place.layer, "#475569")
-        rect = draw_label(draw, mx + ox, my + oy, config["labels"][kind], color, font_label, anchor)
+        label_address = compact_address(place.address) if kind in {"hotel", "stadium"} else None
+        rect = draw_label(draw, mx + ox, my + oy, config["labels"][kind], color, font_label, anchor, label_address, font_label_address)
         label_rects[place.id] = rect
         lx = rect[0] if anchor == "left" else rect[2]
         ly = (rect[1] + rect[3]) / 2
@@ -281,10 +330,48 @@ def render_image(project_root: Path, data: dict, config: dict, out_jpeg: Path) -
 
     out = Image.alpha_composite(base.convert("RGBA"), overlay).convert("RGB")
     out.save(out_jpeg, quality=92)
-    return out.size, anchors, shifted, label_rects
+    list_width = int(config.get("list_panel_width", 380))
+    gap = 16
+    final = Image.new("RGB", (width + list_width, height), "#f8fafc")
+    final.paste(out, (0, 0))
+    panel_draw = ImageDraw.Draw(final)
+    panel_x = width
+    panel_draw.rectangle((panel_x, 0, width + list_width, height), fill="#f8fafc")
+    panel_draw.line((panel_x, 0, panel_x, height), fill="#cbd5e1", width=2)
+    panel_draw.text((panel_x + 20, 18), "Список мест", fill="#172033", font=ImageFont.truetype(font_bold, 22))
+
+    list_rects = {}
+    y = 62
+    row_gap = 1
+    row_h = 31
+    name_font = ImageFont.truetype(font_bold, 12)
+    address_font = ImageFont.truetype(font_regular, 9)
+    for idx, place in enumerate(places, start=1):
+        color = config["colors"].get(place.layer, "#475569")
+        if y + row_h > height - 18:
+            break
+        text_max_width = list_width - 72
+        name_line = fit_text(panel_draw, display_name(place.name), name_font, text_max_width)
+        address_line = fit_text(panel_draw, compact_address(place.address), address_font, text_max_width)
+        panel_draw.rounded_rectangle((panel_x + 14, y, width + list_width - 14, y + row_h), radius=6, fill="white", outline="#d9e2ef", width=1)
+        badge_x = panel_x + 34
+        badge_y = y + row_h / 2
+        panel_draw.ellipse((badge_x - 10, badge_y - 10, badge_x + 10, badge_y + 10), fill=color)
+        panel_draw.text((badge_x, badge_y), str(idx), fill="white", font=ImageFont.truetype(font_bold, 10), anchor="mm")
+        panel_draw.text((panel_x + 52, y + 4), name_line, fill="#172033", font=name_font)
+        panel_draw.text((panel_x + 52, y + 19), address_line, fill="#64748b", font=address_font)
+        list_rects[place.id] = (panel_x + 14, y, width + list_width - 14, y + row_h)
+        y += row_h + row_gap
+
+    click_rects = {place_id: [rect] for place_id, rect in label_rects.items()}
+    for place_id, rect in list_rects.items():
+        click_rects.setdefault(place_id, []).append(rect)
+
+    final.save(out_jpeg, quality=92)
+    return final.size, anchors, shifted, click_rects
 
 
-def render_pdf(data: dict, config: dict, out_jpeg: Path, out_pdf: Path, image_size, shifted, label_rects):
+def render_pdf(data: dict, config: dict, out_jpeg: Path, out_pdf: Path, image_size, shifted, click_rects):
     img_w, img_h = image_size
     page_w, page_h = landscape(letter)
     margin = 0.28 * 72
@@ -309,8 +396,8 @@ def render_pdf(data: dict, config: dict, out_jpeg: Path, out_pdf: Path, image_si
         else:
             r = 23 * scale
         c.linkURL(place.google, (px - r, py - r, px + r, py + r), relative=0, thickness=0)
-        if place.id in label_rects:
-            c.linkURL(place.google, image_rect_to_pdf(label_rects[place.id], img_x, img_y, img_h, scale), relative=0, thickness=0)
+        for rect in click_rects.get(place.id, []):
+            c.linkURL(place.google, image_rect_to_pdf(rect, img_x, img_y, img_h, scale), relative=0, thickness=0)
 
     c.showPage()
     c.setFont("Arial-Bold", 22)
@@ -319,10 +406,10 @@ def render_pdf(data: dict, config: dict, out_jpeg: Path, out_pdf: Path, image_si
     c.drawString(0.57 * 72, 6.92 * 72, "Google and Apple Maps links use names and street addresses.")
 
     for idx, place in enumerate(places, start=1):
-        col = 0 if idx <= 9 else 1
-        row = idx - 1 if idx <= 9 else idx - 10
+        col = 0 if idx <= 10 else 1
+        row = idx - 1 if idx <= 10 else idx - 11
         x = (0.45 if col == 0 else 5.58) * 72
-        y = 6.48 * 72 - row * 0.66 * 72
+        y = 6.48 * 72 - row * 0.62 * 72
         color = config["colors"].get(place.layer, "#475569")
         c.setFillColor(colors.white)
         c.setStrokeColor(colors.HexColor("#d9e2ef"))
@@ -355,9 +442,9 @@ def render_json(data: dict, out_json: Path):
     out_json.write_text(json.dumps({"name": data["name"], "description": data["description"], "places": rows}, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def render_wordpress_html(data: dict, config: dict, image_size, shifted, out_html: Path):
-    image_url = config["wordpress"]["image_url"]
-    pdf_url = config["wordpress"]["pdf_url"]
+def render_wordpress_html(data: dict, config: dict, image_size, shifted, click_rects, out_html: Path, image_url: str | None = None, pdf_url: str | None = None):
+    image_url = image_url or config["wordpress"]["image_url"]
+    pdf_url = pdf_url or config["wordpress"]["pdf_url"]
     google_map_url = config["wordpress"]["google_mymaps_viewer_url"]
     width, height = image_size
 
@@ -365,6 +452,7 @@ def render_wordpress_html(data: dict, config: dict, image_size, shifted, out_htm
     for place in data["places"]:
         x, y = shifted[place.id]
         classes = ["aa-map-hotspot"]
+        tooltip = f"{display_name(place.name)}\n{place.address}"
         kind = classify(place)
         if kind == "hotel":
             classes.append("hotel")
@@ -372,18 +460,33 @@ def render_wordpress_html(data: dict, config: dict, image_size, shifted, out_htm
             classes.append("food")
         hotspot_lines.append(
             f'    <a class="{" ".join(classes)}" style="left:{x / width * 100:.2f}%;top:{y / height * 100:.2f}%;" '
-            f'href="{escape(place.google)}" target="_blank" rel="noopener" title="{escape(place.name)}"></a>'
+            f'href="{escape(place.google)}" target="_blank" rel="noopener" '
+            f'title="{escape(tooltip)}" data-tooltip="{escape(tooltip)}"></a>'
         )
+        for rect in click_rects.get(place.id, []):
+            x1, y1, x2, y2 = rect
+            hotspot_lines.append(
+                f'    <a class="aa-map-list-hotspot" style="left:{x1 / width * 100:.2f}%;top:{y1 / height * 100:.2f}%;'
+                f'width:{(x2 - x1) / width * 100:.2f}%;height:{(y2 - y1) / height * 100:.2f}%;" '
+                f'href="{escape(place.google)}" target="_blank" rel="noopener" '
+                f'title="{escape(tooltip)}" data-tooltip="{escape(tooltip)}"></a>'
+            )
 
-    html = f"""<style>
-  .aa-map-wrap{{max-width:1045px;margin:0 auto;text-align:center}}
+    html = f"""<meta charset="utf-8">
+<style>
+  .aa-map-wrap{{max-width:{width}px;margin:0 auto 72px;text-align:center}}
   .aa-map-image{{position:relative;width:100%;line-height:0}}
   .aa-map-image img{{display:block;width:100%;height:auto;border-radius:8px;margin:0 auto}}
   .aa-map-pdf-cover{{position:absolute;inset:0;z-index:1;display:block}}
-  .aa-map-hotspot{{position:absolute!important;z-index:10!important;pointer-events:auto!important;display:block!important;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:3px solid transparent;background:rgba(255,255,255,.01);text-decoration:none;box-sizing:border-box}}
+  .aa-map-hotspot{{position:absolute!important;z-index:10!important;pointer-events:auto!important;display:block!important;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;border:3px solid transparent;background:rgba(255,255,255,.01);text-decoration:none;box-sizing:border-box}}
+  .aa-map-list-hotspot{{position:absolute!important;z-index:10!important;pointer-events:auto!important;display:block!important;background:rgba(255,255,255,.01);border-radius:6px;text-decoration:none;box-sizing:border-box}}
   .aa-map-hotspot.food{{width:26px;height:26px}}
   .aa-map-hotspot.hotel{{width:48px;height:48px}}
   .aa-map-hotspot:hover,.aa-map-hotspot:focus{{border-color:#ffdf3d;background:rgba(255,223,61,.35);box-shadow:0 0 0 5px rgba(255,223,61,.38);outline:none}}
+  .aa-map-list-hotspot:hover,.aa-map-list-hotspot:focus{{background:rgba(255,223,61,.22);box-shadow:inset 0 0 0 2px #ffdf3d;outline:none}}
+  .aa-map-hotspot::after,.aa-map-list-hotspot::after{{content:attr(data-tooltip);position:absolute;z-index:20;display:none;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);min-width:190px;max-width:280px;padding:8px 10px;border-radius:7px;background:#172033;color:#fff;font:700 12px/1.35 Arial,sans-serif;text-align:left;white-space:pre-line;box-shadow:0 8px 20px rgba(0,0,0,.22)}}
+  .aa-map-list-hotspot::after{{left:auto;right:0;transform:none}}
+  .aa-map-hotspot:hover::after,.aa-map-hotspot:focus::after,.aa-map-list-hotspot:hover::after,.aa-map-list-hotspot:focus::after{{display:block}}
   .aa-map-buttons{{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-start;margin-top:14px;line-height:normal}}
   .aa-map-btn{{border-radius:8px;padding:11px 16px;font:700 15px Arial,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.14)}}
 </style>
@@ -420,13 +523,15 @@ def main():
     out_pdf = out_dir / f"{basename}.pdf"
     out_json = out_dir / f"{basename}-places.json"
     out_html = out_dir / "wordpress-embed.html"
+    out_preview_html = out_dir / "local-preview.html"
 
-    image_size, _anchors, shifted, label_rects = render_image(project_root, data, config, out_jpeg)
-    render_pdf(data, config, out_jpeg, out_pdf, image_size, shifted, label_rects)
+    image_size, _anchors, shifted, click_rects = render_image(project_root, data, config, out_jpeg)
+    render_pdf(data, config, out_jpeg, out_pdf, image_size, shifted, click_rects)
     render_json(data, out_json)
-    render_wordpress_html(data, config, image_size, shifted, out_html)
+    render_wordpress_html(data, config, image_size, shifted, click_rects, out_html)
+    render_wordpress_html(data, config, image_size, shifted, click_rects, out_preview_html, image_url=f"{basename}.jpeg", pdf_url=f"{basename}.pdf")
 
-    print(json.dumps({"places": len(data["places"]), "jpeg": str(out_jpeg), "pdf": str(out_pdf), "json": str(out_json), "wordpress_html": str(out_html)}, ensure_ascii=False, indent=2))
+    print(json.dumps({"places": len(data["places"]), "jpeg": str(out_jpeg), "pdf": str(out_pdf), "json": str(out_json), "wordpress_html": str(out_html), "local_preview_html": str(out_preview_html)}, ensure_ascii=False, indent=2))
 
 
 if __name__ == "__main__":
