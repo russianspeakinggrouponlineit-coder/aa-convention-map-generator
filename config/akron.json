@@ -32,10 +32,20 @@
   "label_offsets": {
     "hotel": [-24, -78, "right"],
     "university": [-12, 16, "right"],
-    "registration": [18, -56, "left"],
+    "registration": [18, -84, "left"],
     "stadium": [18, 2, "left"],
     "dr_bob_home": [-20, -36, "right"],
     "dr_bob_grave": [22, -34, "left"]
+  },
+  "marker_offsets": {
+    "Divine Restaurant": [28, 0],
+    "Университет Акрона": [-22, 8],
+    "Собрание на стадионе": [24, 26],
+    "Американская регистрация": [0, -24],
+    "Mayflower Hotel": [-24, -10],
+    "St. Thomas Hospital Heritage Center": [26, -20],
+    "Дом Доктора Боба": [-22, 10],
+    "Могила Доктора Боба": [24, -10]
   },
   "addresses": {
     "Beau's on the River": "Beau's on the River, 1989 Front Street, Cuyahoga Falls, OH 44221",

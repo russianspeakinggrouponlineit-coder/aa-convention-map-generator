@@ -134,7 +134,7 @@ def project(lng: float, lat: float, width: int, height: int, bounds: dict) -> tu
     return x, y
 
 
-def declutter(points: dict[str, tuple[float, float]], width: int, height: int, min_dist: int = 30) -> dict[str, list[float]]:
+def declutter(points: dict[str, tuple[float, float]], width: int, height: int, min_dist: int = 50) -> dict[str, list[float]]:
     shifted = {key: [x, y] for key, (x, y) in points.items()}
     keys = list(shifted)
     for _ in range(120):
@@ -274,6 +274,13 @@ def render_image(project_root: Path, data: dict, config: dict, out_jpeg: Path) -
     places: list[Place] = data["places"]
     anchors = {p.id: project(p.lng, p.lat, width, height, config["bounds"]) for p in places}
     shifted = declutter(anchors, width, height)
+    for place in places:
+        offset = config.get("marker_offsets", {}).get(place.name)
+        if offset:
+            shifted[place.id][0] += offset[0]
+            shifted[place.id][1] += offset[1]
+            shifted[place.id][0] = min(max(shifted[place.id][0], 24), width - 24)
+            shifted[place.id][1] = min(max(shifted[place.id][1], 24), height - 24)
 
     draw.rectangle((0, 0, width, 44), fill=(255, 255, 255, 232))
     draw.text((22, 11), config["event_title"], fill="#172033", font=font_title)
@@ -343,9 +350,9 @@ def render_image(project_root: Path, data: dict, config: dict, out_jpeg: Path) -
     list_rects = {}
     y = 62
     row_gap = 1
-    row_h = 31
+    row_h = 34
     name_font = ImageFont.truetype(font_bold, 12)
-    address_font = ImageFont.truetype(font_regular, 9)
+    address_font = ImageFont.truetype(font_regular, 11)
     for idx, place in enumerate(places, start=1):
         color = config["colors"].get(place.layer, "#475569")
         if y + row_h > height - 18:
@@ -359,16 +366,16 @@ def render_image(project_root: Path, data: dict, config: dict, out_jpeg: Path) -
         panel_draw.ellipse((badge_x - 10, badge_y - 10, badge_x + 10, badge_y + 10), fill=color)
         panel_draw.text((badge_x, badge_y), str(idx), fill="white", font=ImageFont.truetype(font_bold, 10), anchor="mm")
         panel_draw.text((panel_x + 52, y + 4), name_line, fill="#172033", font=name_font)
-        panel_draw.text((panel_x + 52, y + 19), address_line, fill="#64748b", font=address_font)
+        panel_draw.text((panel_x + 52, y + 18), address_line, fill="#334155", font=address_font)
         list_rects[place.id] = (panel_x + 14, y, width + list_width - 14, y + row_h)
         y += row_h + row_gap
 
-    click_rects = {place_id: [rect] for place_id, rect in label_rects.items()}
+    pdf_rects = {place_id: [rect] for place_id, rect in label_rects.items()}
     for place_id, rect in list_rects.items():
-        click_rects.setdefault(place_id, []).append(rect)
+        pdf_rects.setdefault(place_id, []).append(rect)
 
     final.save(out_jpeg, quality=92)
-    return final.size, anchors, shifted, click_rects
+    return final.size, anchors, shifted, pdf_rects, list_rects, label_rects
 
 
 def render_pdf(data: dict, config: dict, out_jpeg: Path, out_pdf: Path, image_size, shifted, click_rects):
@@ -395,7 +402,7 @@ def render_pdf(data: dict, config: dict, out_jpeg: Path, out_pdf: Path, image_si
             r = 16 * scale
         else:
             r = 23 * scale
-        c.linkURL(place.google, (px - r, py - r, px + r, py + r), relative=0, thickness=0)
+        c.linkURL(place.google, (px - r, py - r, px + r, py + r), relative=0, thickness=1, color=colors.HexColor("#ffdf3d"))
         for rect in click_rects.get(place.id, []):
             c.linkURL(place.google, image_rect_to_pdf(rect, img_x, img_y, img_h, scale), relative=0, thickness=0)
 
@@ -442,13 +449,24 @@ def render_json(data: dict, out_json: Path):
     out_json.write_text(json.dumps({"name": data["name"], "description": data["description"], "places": rows}, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
-def render_wordpress_html(data: dict, config: dict, image_size, shifted, click_rects, out_html: Path, image_url: str | None = None, pdf_url: str | None = None):
+def render_wordpress_html(data: dict, config: dict, image_size, shifted, list_rects, label_rects, out_html: Path, image_url: str | None = None, pdf_url: str | None = None):
     image_url = image_url or config["wordpress"]["image_url"]
     pdf_url = pdf_url or config["wordpress"]["pdf_url"]
     google_map_url = config["wordpress"]["google_mymaps_viewer_url"]
+    feedback_subject = quote("Фидбек по карте Акрон 2026")
+    feedback_body = quote(
+        "Здравствуйте!\n\n"
+        "Что нужно исправить или добавить:\n\n"
+        "Место или адрес:\n\n"
+        "Комментарий:"
+    )
+    feedback_url = f"mailto:info@russianspeakingaa.org?subject={feedback_subject}&body={feedback_body}"
     width, height = image_size
 
     hotspot_lines = []
+    marker_data_lines = []
+    label_data_lines = []
+    list_data_lines = []
     for place in data["places"]:
         x, y = shifted[place.id]
         classes = ["aa-map-hotspot"]
@@ -458,18 +476,75 @@ def render_wordpress_html(data: dict, config: dict, image_size, shifted, click_r
             classes.append("hotel")
         elif place.layer == "Еда":
             classes.append("food")
+        marker_data_lines.append(
+            "    "
+            + json.dumps(
+                {
+                    "name": display_name(place.name),
+                    "address": place.address,
+                    "url": place.google,
+                    "x": round(x / width * 100, 4),
+                    "y": round(y / height * 100, 4),
+                    "kind": kind or ("food" if place.layer == "Еда" else "regular"),
+                },
+                ensure_ascii=False,
+            )
+        )
         hotspot_lines.append(
             f'    <a class="{" ".join(classes)}" style="left:{x / width * 100:.2f}%;top:{y / height * 100:.2f}%;" '
             f'href="{escape(place.google)}" target="_blank" rel="noopener" '
-            f'title="{escape(tooltip)}" data-tooltip="{escape(tooltip)}"></a>'
+            f'title="{escape(tooltip)}" data-tooltip="{escape(tooltip)}" '
+            f'data-place-name="{escape(display_name(place.name))}" data-place-address="{escape(place.address)}"></a>'
         )
-        for rect in click_rects.get(place.id, []):
+        rect = label_rects.get(place.id)
+        if rect:
             x1, y1, x2, y2 = rect
+            label_data_lines.append(
+                "    "
+                + json.dumps(
+                    {
+                        "name": display_name(place.name),
+                        "address": place.address,
+                        "url": place.google,
+                        "left": round(x1 / width * 100, 4),
+                        "top": round(y1 / height * 100, 4),
+                        "right": round(x2 / width * 100, 4),
+                        "bottom": round(y2 / height * 100, 4),
+                    },
+                    ensure_ascii=False,
+                )
+            )
+            hotspot_lines.append(
+                f'    <a class="aa-map-label-hotspot" style="left:{x1 / width * 100:.2f}%;top:{y1 / height * 100:.2f}%;'
+                f'width:{(x2 - x1) / width * 100:.2f}%;height:{(y2 - y1) / height * 100:.2f}%;" '
+                f'href="{escape(place.google)}" target="_blank" rel="noopener" '
+                f'title="{escape(tooltip)}" data-tooltip="{escape(tooltip)}" '
+                f'data-place-name="{escape(display_name(place.name))}" data-place-address="{escape(place.address)}"></a>'
+            )
+        rect = list_rects.get(place.id)
+        if rect:
+            x1, y1, x2, y2 = rect
+            list_data_lines.append(
+                "    "
+                + json.dumps(
+                    {
+                        "name": display_name(place.name),
+                        "address": place.address,
+                        "url": place.google,
+                        "left": round(x1 / width * 100, 4),
+                        "top": round(y1 / height * 100, 4),
+                        "right": round(x2 / width * 100, 4),
+                        "bottom": round(y2 / height * 100, 4),
+                    },
+                    ensure_ascii=False,
+                )
+            )
             hotspot_lines.append(
                 f'    <a class="aa-map-list-hotspot" style="left:{x1 / width * 100:.2f}%;top:{y1 / height * 100:.2f}%;'
                 f'width:{(x2 - x1) / width * 100:.2f}%;height:{(y2 - y1) / height * 100:.2f}%;" '
                 f'href="{escape(place.google)}" target="_blank" rel="noopener" '
-                f'title="{escape(tooltip)}" data-tooltip="{escape(tooltip)}"></a>'
+                f'title="{escape(tooltip)}" data-tooltip="{escape(tooltip)}" '
+                f'data-place-name="{escape(display_name(place.name))}" data-place-address="{escape(place.address)}"></a>'
             )
 
     html = f"""<meta charset="utf-8">
@@ -478,15 +553,26 @@ def render_wordpress_html(data: dict, config: dict, image_size, shifted, click_r
   .aa-map-image{{position:relative;width:100%;line-height:0}}
   .aa-map-image img{{display:block;width:100%;height:auto;border-radius:8px;margin:0 auto}}
   .aa-map-pdf-cover{{position:absolute;inset:0;z-index:1;display:block}}
-  .aa-map-hotspot{{position:absolute!important;z-index:10!important;pointer-events:auto!important;display:block!important;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;border:3px solid transparent;background:rgba(255,255,255,.01);text-decoration:none;box-sizing:border-box}}
+  .aa-map-hotspot{{position:absolute!important;z-index:20!important;pointer-events:auto!important;display:block!important;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;border:3px solid transparent;background:rgba(255,255,255,.01);text-decoration:none;box-sizing:border-box}}
   .aa-map-list-hotspot{{position:absolute!important;z-index:10!important;pointer-events:auto!important;display:block!important;background:rgba(255,255,255,.01);border-radius:6px;text-decoration:none;box-sizing:border-box}}
+  .aa-map-label-hotspot{{position:absolute!important;z-index:8!important;pointer-events:auto!important;display:block!important;background:rgba(255,255,255,.01);border-radius:7px;text-decoration:none;box-sizing:border-box}}
   .aa-map-hotspot.food{{width:26px;height:26px}}
   .aa-map-hotspot.hotel{{width:48px;height:48px}}
   .aa-map-hotspot:hover,.aa-map-hotspot:focus{{border-color:#ffdf3d;background:rgba(255,223,61,.35);box-shadow:0 0 0 5px rgba(255,223,61,.38);outline:none}}
-  .aa-map-list-hotspot:hover,.aa-map-list-hotspot:focus{{background:rgba(255,223,61,.22);box-shadow:inset 0 0 0 2px #ffdf3d;outline:none}}
-  .aa-map-hotspot::after,.aa-map-list-hotspot::after{{content:attr(data-tooltip);position:absolute;z-index:20;display:none;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);min-width:190px;max-width:280px;padding:8px 10px;border-radius:7px;background:#172033;color:#fff;font:700 12px/1.35 Arial,sans-serif;text-align:left;white-space:pre-line;box-shadow:0 8px 20px rgba(0,0,0,.22)}}
+  .aa-map-list-hotspot:hover,.aa-map-list-hotspot:focus,.aa-map-label-hotspot:hover,.aa-map-label-hotspot:focus{{background:rgba(255,223,61,.22);box-shadow:inset 0 0 0 2px #ffdf3d;outline:none}}
+  .aa-map-hotspot::after,.aa-map-list-hotspot::after,.aa-map-label-hotspot::after{{content:attr(data-tooltip);position:absolute;z-index:20;display:none;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);min-width:190px;max-width:280px;padding:8px 10px;border-radius:7px;background:#172033;color:#fff;font:700 12px/1.35 Arial,sans-serif;text-align:left;white-space:pre-line;box-shadow:0 8px 20px rgba(0,0,0,.22)}}
   .aa-map-list-hotspot::after{{left:auto;right:0;transform:none}}
-  .aa-map-hotspot:hover::after,.aa-map-hotspot:focus::after,.aa-map-list-hotspot:hover::after,.aa-map-list-hotspot:focus::after{{display:block}}
+  .aa-map-hotspot:hover::after,.aa-map-hotspot:focus::after,.aa-map-list-hotspot:hover::after,.aa-map-list-hotspot:focus::after,.aa-map-label-hotspot:hover::after,.aa-map-label-hotspot:focus::after{{display:block}}
+  @media (hover:none), (pointer:coarse){{
+    .aa-map-hotspot{{width:2.45%!important;height:4.45%!important;border-width:0;background:rgba(255,255,255,.01);touch-action:manipulation;-webkit-tap-highlight-color:rgba(255,223,61,.35)}}
+    .aa-map-hotspot.food{{width:1.8%!important;height:3.3%!important}}
+    .aa-map-hotspot.hotel{{width:3.25%!important;height:5.95%!important}}
+    .aa-map-pdf-cover{{display:none}}
+    .aa-map-label-hotspot{{pointer-events:none!important}}
+    .aa-map-hotspot::after,.aa-map-list-hotspot::after,.aa-map-label-hotspot::after{{display:none!important;content:none!important}}
+    .aa-map-hotspot:hover,.aa-map-hotspot:focus{{border-color:transparent;background:rgba(255,255,255,.01);box-shadow:none}}
+    .aa-map-hotspot:active{{background:rgba(255,223,61,.28);box-shadow:0 0 0 6px rgba(255,223,61,.24)}}
+  }}
   .aa-map-buttons{{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-start;margin-top:14px;line-height:normal}}
   .aa-map-btn{{border-radius:8px;padding:11px 16px;font:700 15px Arial,sans-serif;text-decoration:none;box-shadow:0 4px 14px rgba(0,0,0,.14)}}
 </style>
@@ -501,8 +587,27 @@ def render_wordpress_html(data: dict, config: dict, image_size, shifted, click_r
   <div class="aa-map-buttons">
     <a class="aa-map-btn" href="{escape(pdf_url)}" target="_blank" rel="noopener" style="background:#0f766e;color:#fff;">Скачать карту PDF</a>
     <a class="aa-map-btn" href="{escape(google_map_url)}" target="_blank" rel="noopener" style="background:#fff;color:#2563eb;border:2px solid #2563eb;">Открыть Google Maps</a>
+    <a class="aa-map-btn" href="{escape(feedback_url)}" style="background:#fff;color:#0f766e;border:2px solid #0f766e;">Сообщить об ошибке</a>
   </div>
 </div>
+
+<script>
+(function(){{
+  var isTouch = window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches;
+  if (!isTouch) return;
+  var links = document.querySelectorAll('.aa-map-hotspot, .aa-map-list-hotspot');
+  links.forEach(function(link){{
+    link.addEventListener('click', function(event){{
+      var name = link.getAttribute('data-place-name') || 'это место';
+      var address = link.getAttribute('data-place-address') || '';
+      event.preventDefault();
+      if (window.confirm('Открыть в Google Maps?\\n\\n' + name + (address ? '\\n' + address : ''))) {{
+        window.location.href = link.href;
+      }}
+    }});
+  }});
+}})();
+</script>
 """
     out_html.write_text(html, encoding="utf-8")
 
@@ -525,11 +630,11 @@ def main():
     out_html = out_dir / "wordpress-embed.html"
     out_preview_html = out_dir / "local-preview.html"
 
-    image_size, _anchors, shifted, click_rects = render_image(project_root, data, config, out_jpeg)
-    render_pdf(data, config, out_jpeg, out_pdf, image_size, shifted, click_rects)
+    image_size, _anchors, shifted, pdf_rects, list_rects, label_rects = render_image(project_root, data, config, out_jpeg)
+    render_pdf(data, config, out_jpeg, out_pdf, image_size, shifted, pdf_rects)
     render_json(data, out_json)
-    render_wordpress_html(data, config, image_size, shifted, click_rects, out_html)
-    render_wordpress_html(data, config, image_size, shifted, click_rects, out_preview_html, image_url=f"{basename}.jpeg", pdf_url=f"{basename}.pdf")
+    render_wordpress_html(data, config, image_size, shifted, list_rects, label_rects, out_html)
+    render_wordpress_html(data, config, image_size, shifted, list_rects, label_rects, out_preview_html, image_url=f"{basename}.jpeg", pdf_url=f"{basename}.pdf")
 
     print(json.dumps({"places": len(data["places"]), "jpeg": str(out_jpeg), "pdf": str(out_pdf), "json": str(out_json), "wordpress_html": str(out_html), "local_preview_html": str(out_preview_html)}, ensure_ascii=False, indent=2))
 
