@@ -49,6 +49,25 @@ This repository turns a Google My Maps KML export plus a saved Akron base-map im
    dist/wordpress-embed.html
    ```
 
+## Test WordPress deploy
+
+Use a WordPress Application Password for the test account. Do not commit passwords.
+
+```powershell
+$env:WP_TEST_USER="your-test-username"
+$env:WP_TEST_APP_PASSWORD="xxxx xxxx xxxx xxxx xxxx xxxx"
+python src\deploy_wordpress.py --site-url https://tranquilhead.s2-tastewp.com --page-slug sample-page
+```
+
+The deploy script:
+
+- runs the map generator;
+- deletes existing `akron-map.jpeg` and `akron-map.pdf` media files on the target site;
+- uploads `dist/akron-map.jpeg` and `dist/akron-map.pdf`;
+- updates the selected WordPress page with the generated Custom HTML.
+
+Use `--keep-existing-media` if you want to upload new files without deleting the existing media first.
+
 ## Notes
 
 - The PDF links use street addresses, not raw coordinates.

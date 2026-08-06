@@ -453,7 +453,7 @@ def render_wordpress_html(data: dict, config: dict, image_size, shifted, list_re
     image_url = image_url or config["wordpress"]["image_url"]
     pdf_url = pdf_url or config["wordpress"]["pdf_url"]
     google_map_url = config["wordpress"]["google_mymaps_viewer_url"]
-    feedback_subject = quote("Фидбек по карте Акрон 2026")
+    feedback_subject = quote("Фидбек по карте Акрон")
     feedback_body = quote(
         "Здравствуйте!\n\n"
         "Что нужно исправить или добавить:\n\n"
